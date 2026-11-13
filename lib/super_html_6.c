@@ -5184,6 +5184,9 @@ do_import_problem(
   } else if (cfg->valuer_cmd && cfg->valuer_cmd[0]) {
     xstrdup3(&prob->valuer_cmd, cfg->valuer_cmd);
   }
+  if (cfg->interactive_valuer > 0) {
+    prob->interactive_valuer = 1;
+  }
   if (cfg->md_file && cfg->md_file[0]) {
     xstrdup3(&prob->md_file, cfg->md_file);
   }
