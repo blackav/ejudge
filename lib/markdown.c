@@ -62,7 +62,7 @@ markdown_parse(
 
     fhtml = open_memstream(&bhtml, &zhtml);
     if (!fhtml) goto done;
-    unsigned parser_flags = MD_FLAG_LATEXMATHSPANS;
+    unsigned parser_flags = MD_FLAG_LATEXMATHSPANS | MD_DIALECT_GITHUB;
     unsigned renderer_flags = MD_HTML_FLAG_SKIP_UTF8_BOM | MD_HTML_FLAG_MATHJAX;
     if (md_html(bmem, zmem, output_func, fhtml, parser_flags, renderer_flags) < 0) {
         goto done;
@@ -98,7 +98,7 @@ markdown_parse_str(
 
     fhtml = open_memstream(&bhtml, &zhtml);
     if (!fhtml) goto done;
-    unsigned parser_flags = MD_FLAG_LATEXMATHSPANS;
+    unsigned parser_flags = MD_FLAG_LATEXMATHSPANS | MD_DIALECT_GITHUB;
     unsigned renderer_flags = MD_HTML_FLAG_SKIP_UTF8_BOM | MD_HTML_FLAG_MATHJAX;
     if (md_html(str, zstr, output_func, fhtml, parser_flags, renderer_flags) < 0) {
         goto done;
