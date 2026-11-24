@@ -1,6 +1,6 @@
 /* -*- mode: c -*- */
 
-/* Copyright (C) 2015-2023 Alexander Chernov <cher@ejudge.ru> */
+/* Copyright (C) 2015-2026 Alexander Chernov <cher@ejudge.ru> */
 
 /*
  * This program is free software; you can redistribute it and/or modify
@@ -22,7 +22,9 @@
 #include "ejudge/xalloc.h"
 #include "ejudge/osdeps.h"
 
-#if HAVE_LIBMONGOC - 0 > 1
+#if HAVE_LIBMONGOC - 0 > 2
+#include <mongoc/mongoc.h>
+#elif HAVE_LIBMONGOC - 0 > 1
 #include <mongoc.h>
 #elif HAVE_LIBMONGOC - 0 > 0
 #include <mongoc.h>

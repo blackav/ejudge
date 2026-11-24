@@ -1,6 +1,6 @@
 # -*- Makefile -*-
 
-# Copyright (C) 2019 Alexander Chernov <cher@ejudge.ru> */
+# Copyright (C) 2019-2026 Alexander Chernov <cher@ejudge.ru> */
 
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -16,10 +16,6 @@ PLUGINDIR = $(libexecdir)/ejudge/plugins
 
 CC = gcc
 LD = gcc
-
-ifneq ($(MONGOC_EXISTS),)
-MONGOC_LIBS = -lmongoc-1.0 -lbson-1.0
-endif
 
 CFLAGS = -I../../include $(MONGO_CFLAGS) $(MONGOC_CFLAGS) $(CDEBUGFLAGS) $(CCOMPFLAGS) $(CEXTRAFLAGS) $(WPTRSIGN)
 LDFLAGS = $(MYSQL_LIB_OPT) $(EXPAT_LIB_OPT) $(CDEBUGFLAGS) $(LDCOMPFLAGS) $(LDEXTRAFLAGS)
