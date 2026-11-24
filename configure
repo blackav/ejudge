@@ -701,6 +701,7 @@ ac_cv_mysql_root
 ac_cv_libcap_lib_opt
 ac_cv_libcap_include_opt
 ac_cv_libcap_root
+ac_cv_has_expat_290
 ac_cv_expat_lib_opt
 ac_cv_expat_include_opt
 ac_cv_expat_root
@@ -7102,6 +7103,11 @@ as_fn_error $? "expat XML parsing library missing
 See 'config.log' for more details" "$LINENO" 5; }
 fi
 
+if pkg-config --atleast-version 2.9.0 expat
+then
+  ac_cv_has_expat_290=1
+fi
+
 ac_fn_c_check_header_compile "$LINENO" "zlib.h" "ac_cv_header_zlib_h" "$ac_includes_default"
 if test "x$ac_cv_header_zlib_h" = xyes
 then :
@@ -7928,7 +7934,7 @@ then
   [ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ] && ac_cv_libcap_lib_dir=""
 else
   [ x"${ac_cv_libcap_include_dir}" = x -o x"${ac_cv_libcap_include_dir}" = xyes -o x"${ac_cv_libcap_include_dir}" = xno ] && ac_cv_libcap_include_dir="${ac_cv_libcap_root}/include"
-  [ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ] && ac_cv_libcap_lib_dir="${ac_cv_expat_root}/lib"
+  [ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ] && ac_cv_libcap_lib_dir="${ac_cv_libcap_root}/lib"
 fi
 
 ac_cv_libcap_include_opt=
@@ -9184,6 +9190,13 @@ fi
 
 
 
+
+
+if [ x"${ac_cv_has_expat_290}" = x1 ]
+then
+  printf "%s\n" "#define CONF_HAS_EXPAT_290 1" >>confdefs.h
+
+fi
 
 if [ x"${ac_cv_has_regex}" = x1 ]
 then
