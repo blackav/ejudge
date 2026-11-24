@@ -343,6 +343,11 @@ then
 AC_MSG_FAILURE([expat XML parsing library missing])
 fi
 
+if pkg-config --atleast-version 2.9.0 expat
+then
+  ac_cv_has_expat_290=1
+fi
+
 dnl check zlib library
 AC_CHECK_HEADER([zlib.h],[ac_cv_has_zlib=1],[ac_cv_has_zlib=0])
 if [[ x"${ac_cv_has_zlib}" != x1 ]]
@@ -524,7 +529,7 @@ then
   [[ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ]] && ac_cv_libcap_lib_dir=""
 else
   [[ x"${ac_cv_libcap_include_dir}" = x -o x"${ac_cv_libcap_include_dir}" = xyes -o x"${ac_cv_libcap_include_dir}" = xno ]] && ac_cv_libcap_include_dir="${ac_cv_libcap_root}/include"
-  [[ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ]] && ac_cv_libcap_lib_dir="${ac_cv_expat_root}/lib"
+  [[ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ]] && ac_cv_libcap_lib_dir="${ac_cv_libcap_root}/lib"
 fi
 
 ac_cv_libcap_include_opt=
@@ -1227,6 +1232,7 @@ AC_SUBST(ac_cv_exe_suffix)
 AC_SUBST(ac_cv_expat_root)
 AC_SUBST(ac_cv_expat_include_opt)
 AC_SUBST(ac_cv_expat_lib_opt)
+AC_SUBST(ac_cv_has_expat_290)
 AC_SUBST(ac_cv_libcap_root)
 AC_SUBST(ac_cv_libcap_include_opt)
 AC_SUBST(ac_cv_libcap_lib_opt)
@@ -1289,6 +1295,11 @@ AC_SUBST(ac_cv_libmongoc_libs)
 AC_SUBST(ac_cv_primary_user)
 AC_SUBST(ac_cv_compile_user)
 AC_SUBST(ac_cv_exec_user)
+
+if [[ x"${ac_cv_has_expat_290}" = x1 ]]
+then
+  AC_DEFINE(CONF_HAS_EXPAT_290,1)
+fi
 
 if [[ x"${ac_cv_has_regex}" = x1 ]]
 then

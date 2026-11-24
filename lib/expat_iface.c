@@ -1,6 +1,6 @@
 /* -*- mode: c -*- */
 
-/* Copyright (C) 2002-2025 Alexander Chernov <cher@ejudge.ru> */
+/* Copyright (C) 2002-2026 Alexander Chernov <cher@ejudge.ru> */
 
 /*
  * This program is free software; you can redistribute it and/or modify
@@ -360,6 +360,8 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
   struct xml_tree *new_node, *parent_node;
   struct xml_attr *new_attr;
   int generic_flag;
+  unsigned long long current_line_number = 0;
+  unsigned long long current_column_number = 0;
 
   /* it is safe to preserve the tag in the UTF-8 encoding, since
    * all the correct tags are in Latin-1.
@@ -374,6 +376,14 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
     pd->verbatim_nest++;
   }
 
+#if CONF_HAS_EXPAT_290 - 0 != 0
+    current_line_number = XML_GetCurrentLineNumber64(p);
+    current_column_number = XML_GetCurrentColumnNumber64(p);
+#else
+    current_line_number = XML_GetCurrentLineNumber(p);
+    current_column_number = XML_GetCurrentColumnNumber(p);
+#endif
+
   if (pd->verbatim && pd->spec->text_elem > 0
       && (tl = pd->tag_stack) && tl->str && *tl->str) {
     if (pd->spec->elem_alloc)
@@ -382,8 +392,8 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
       new_node = xml_elem_alloc(pd->spec->text_elem, pd->spec->elem_sizes);
 
     new_node->tag = pd->spec->text_elem;
-    new_node->line = XML_GetCurrentLineNumber(p);
-    new_node->column = XML_GetCurrentColumnNumber(p);
+    new_node->line = current_line_number;
+    new_node->column = current_column_number;
     parent_node = tl->tree;
     new_node->up = parent_node;
     if (parent_node->first_down) {
@@ -407,7 +417,7 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
     itag = pd->spec->default_elem;
     generic_flag = 1;
     if (itag <= 0) {
-      parse_err(pd, "unknown tag <%s> at line %ld, skipping", cur_tag, (long) XML_GetCurrentLineNumber(p));
+      parse_err(pd, "unknown tag <%s> at line %llu, skipping", cur_tag, current_line_number);
       pd->err_cntr++;
       goto start_skipping;
     }
@@ -419,7 +429,7 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
       itag = pd->spec->default_elem;
       generic_flag = 1;
       if (itag <= 0) {
-        parse_err(pd, "unknown tag <%s> at line %ld, skipping", cur_tag, (long) XML_GetCurrentLineNumber(p));
+        parse_err(pd, "unknown tag <%s> at line %llu, skipping", cur_tag, current_line_number);
         pd->err_cntr++;
         goto start_skipping;
       }
@@ -434,8 +444,8 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
     new_node = xml_elem_alloc(itag, pd->spec->elem_sizes);
 
   new_node->tag = itag;
-  new_node->line = XML_GetCurrentLineNumber(p);
-  new_node->column = XML_GetCurrentColumnNumber(p);
+  new_node->line = current_line_number;
+  new_node->column = current_column_number;
   if (generic_flag) {
     new_node->name[0] = xstrdup(cur_tag);
   }
@@ -466,7 +476,7 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
       iattr = pd->spec->default_attr;
       generic_flag = 1;
       if (iattr <= 0) {
-        parse_err(pd, "unknown attribute \"%s\" at line %ld", cur_attr, (long) XML_GetCurrentLineNumber(p));
+        parse_err(pd, "unknown attribute \"%s\" at line %llu", cur_attr, current_line_number);
         pd->err_cntr++;
         atts += 2;
         xfree(cur_val); cur_val = 0;
@@ -480,7 +490,7 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
         iattr = pd->spec->default_attr;
         generic_flag = 1;
         if (iattr <= 0) {
-          parse_err(pd, "unknown attribute \"%s\" at line %ld", cur_attr, (long) XML_GetCurrentLineNumber(p));
+          parse_err(pd, "unknown attribute \"%s\" at line %llu", cur_attr, current_line_number);
           pd->err_cntr++;
           atts += 2;
           xfree(cur_val); cur_val = 0;
@@ -498,8 +508,8 @@ start_hnd(void *data, const XML_Char *name, const XML_Char **atts)
 
     new_attr->tag = iattr;
     new_attr->text = cur_val;
-    new_attr->line = XML_GetCurrentLineNumber(p);
-    new_attr->column = XML_GetCurrentColumnNumber(p);
+    new_attr->line = current_line_number;
+    new_attr->column = current_column_number;
     if (generic_flag) {
       new_attr->name[0] = xstrdup(cur_attr);
     }
@@ -688,7 +698,13 @@ xml_build_tree(FILE *log_f, char const *path, const struct xml_parse_spec *spec)
   while (fgets(buf, sizeof(buf), f)) {
     len = strlen(buf);
     if (XML_Parse(p, buf, len, 0) == XML_STATUS_ERROR) {
-      parse_err(&data, "%s: %ld: parse error: %s", path, (long) XML_GetCurrentLineNumber(p),
+      unsigned long long current_line_number = 0;
+#if CONF_HAS_EXPAT_290 - 0 != 0
+      current_line_number = XML_GetCurrentLineNumber64(p);
+#else
+      current_line_number = XML_GetCurrentLineNumber(p);
+#endif
+      parse_err(&data, "%s: %llu: parse error: %s", path, current_line_number,
                 XML_ErrorString(XML_GetErrorCode(p)));
       goto cleanup_and_exit;
     }
@@ -753,7 +769,13 @@ xml_build_tree_str(FILE *log_f, char const *str, const struct xml_parse_spec *sp
   data.conv_hnd = conv_hnd;
 
   if (XML_Parse(p, str, len, 0) == XML_STATUS_ERROR) {
-    parse_err(&data, "%ld: parse error: %s", (long) XML_GetCurrentLineNumber(p),
+    unsigned long long current_line_number = 0;
+#if CONF_HAS_EXPAT_290 - 0 != 0
+    current_line_number = XML_GetCurrentLineNumber64(p);
+#else
+    current_line_number = XML_GetCurrentLineNumber(p);
+#endif
+    parse_err(&data, "%llu: parse error: %s", current_line_number,
               XML_ErrorString(XML_GetErrorCode(p)));
     goto cleanup_and_exit;
   }
@@ -811,7 +833,13 @@ xml_build_tree_file(FILE *log_f, FILE *f, const struct xml_parse_spec *spec)
   while (fgets(buf, sizeof(buf), f)) {
     len = strlen(buf);
     if (XML_Parse(p, buf, len, 0) == XML_STATUS_ERROR) {
-      parse_err(&data, "%ld: parse error: %s", (long) XML_GetCurrentLineNumber(p),
+      unsigned long long current_line_number = 0;
+#if CONF_HAS_EXPAT_290 - 0 != 0
+      current_line_number = XML_GetCurrentLineNumber64(p);
+#else
+      current_line_number = XML_GetCurrentLineNumber(p);
+#endif
+      parse_err(&data, "%llu: parse error: %s", current_line_number,
                 XML_ErrorString(XML_GetErrorCode(p)));
       goto cleanup_and_exit;
     }
@@ -1293,7 +1321,13 @@ xml_parse_text(
   data.conv_hnd = conv_hnd;
 
   if (XML_Parse(p, buf, len, 0) == XML_STATUS_ERROR) {
-    parse_err(&data, "%ld: parse error: %s", (long) XML_GetCurrentLineNumber(p),
+    unsigned long long current_line_number = 0;
+#if CONF_HAS_EXPAT_290 - 0 != 0
+    current_line_number = XML_GetCurrentLineNumber64(p);
+#else
+    current_line_number = XML_GetCurrentLineNumber(p);
+#endif
+    parse_err(&data, "%llu: parse error: %s", current_line_number,
               XML_ErrorString(XML_GetErrorCode(p)));
     goto cleanup_and_exit;
   }
