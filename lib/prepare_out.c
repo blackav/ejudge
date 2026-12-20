@@ -1603,7 +1603,7 @@ prepare_unparse_prob(
   do_xstr(f, &ab, "score_view", prob->score_view);
   do_xstr(f, &ab, "statement_env", prob->statement_env);
 
-  if (!prob->abstract && prob->variant_num > 0) {
+  if (prob->variant_num > 0 || (prob->variant_num == 0 && aprob && aprob->variant_num > 1)) {
     fprintf(f, "variant_num = %d\n", prob->variant_num);
   }
   if ((prob->abstract > 0 && prob->autoassign_variants > 0)

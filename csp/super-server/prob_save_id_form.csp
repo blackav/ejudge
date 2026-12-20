@@ -19,7 +19,7 @@
     unsigned char *uuid = NULL;
     unsigned char *long_name = NULL;
     unsigned char *super = NULL;
-    unsigned char *problem_dir = NULL;
+    const unsigned char *problem_dir = NULL;
     const unsigned char *type = NULL;
     int variant_num = -1;
     int autoassign_variants = -1;
@@ -41,20 +41,21 @@
 %><s:read var="uuid" normalize="yes" /><%
 %><s:read var="long_name" normalize="yes" nonnull="yes" /><%
 %><s:read var="super" normalize="yes" nonnull="yes" /><%
-%><s:read var="problem_dir" normalize="yes" /><%
+%><s:read var="problem_dir" /><%
 %><s:read var="type" /><%
 %><s:read var="variant_num" default="-1" /><%
 %><s:read var="autoassign_variants" default="-1" /><%
 
     if (retval || !phr->ss) goto cleanup;
 
-    if (problem_dir && problem_dir[0]) {
-        if (sarray_parse_2(problem_dir, &problem_dirs) < 0) {
-            fprintf(msg_f, "problem_dir has invalid format<br/>");
+    split_to_lines(problem_dir, &problem_dirs, 2);
+    problem_dir_count = sarray_len(problem_dirs);
+    for (i = 0; i < problem_dir_count; ++i) {
+        if (!problem_dirs[i][0]) {
+            fprintf(msg_f, "problem_dir: empty directory name<br/>");
             FAIL(SSERV_ERR_INVALID_PARAMETER);
         }
     }
-    problem_dir_count = sarray_len(problem_dirs);
 
     if (type != NULL) {
         type_val = problem_parse_type(type);
@@ -84,7 +85,7 @@
             xfree(super);
             super = xstrdup("");
         }
-        variant_num = -1;
+        variant_num = prob->variant_num;
         autoassign_variants = -1;
         if (problem_dir_count > 1) {
             fprintf(msg_f, "problem_dir: invalid number of entries<br/>");
@@ -187,6 +188,5 @@ cleanup:;
     xfree(uuid);
     xfree(long_name);
     xfree(super);
-    xfree(problem_dir);
     sarray_free(problem_dirs);
 %>

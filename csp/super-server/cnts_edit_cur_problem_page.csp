@@ -18,8 +18,6 @@
     int prob_id = 0;
     const struct section_problem_data *prob = NULL;
     struct section_problem_data *tmp_prob = NULL;
-    struct section_problem_data *resolved_prob = NULL;
-    struct section_problem_data *resolved_sup = NULL;
     const struct section_problem_data *sup_prob = 0;
     int sup_id = 0, prob_type = 0;
     const unsigned char *str_value = NULL;
@@ -75,20 +73,10 @@ static const unsigned char * const form_row_attrs[]=
 
     prepare_set_all_prob_values(tmp_prob, sup_prob, global);
 
-    resolved_prob = prepare_copy_problem(prob);
-    if (sup_prob) {
-        resolved_sup = prepare_copy_problem(sup_prob);
-        if (prepare_resolve_problem_dirs(global, resolved_sup, NULL) < 0) {
-            resolved_sup = prepare_problem_free(resolved_sup);
-        }
-    }
-    if (prepare_resolve_problem_dirs(global, resolved_prob, resolved_sup) < 0) {
-        /* keep raw values on failure; errors are logged already */
-    }
-    if (prob_id > 0 && resolved_prob && resolved_prob->variant_num > 1) {
-        problem_dir_rows = resolved_prob->variant_num;
-    } else {
-        problem_dir_rows = 1;
+    if (prob_id > 0 && prob->variant_num > 1) {
+        problem_dir_rows = prob->variant_num;
+    } else if (prob_id > 0 && prob->variant_num < 0 && sup_prob && sup_prob->variant_num > 1) {
+        problem_dir_rows = sup_prob->variant_num;
     }
 
     if (prob->problem_dirs && prob->problem_dirs[0]) {
@@ -187,7 +175,7 @@ static const unsigned char * const form_row_attrs[]=
 
         <%@expand MENU_TEXTFIELD "variant_num" "id" "Number of variants" "250" %>
         <div id="edit-problem_dir-div">
-            <div style="width: 250px; display: inline-block; vertical-align: top;"><label style="display:block; width: 250px" for="edit-problem_dir">Problem dir:</label></div>
+            <div style="width: 250px; display: inline-block; vertical-align: top;"><label style="display:block; width: 250px" for="edit-problem_dir">Problem dir (one per line):</label></div>
             <textarea name="problem_dir" id="edit-problem_dir" rows="<s:v value="problem_dir_rows" />" cols="40" class="text ui-widget-content ui-corner-all" onchange="idDialogOnChange('problem_dir')" style="border-style: solid;"></textarea>
         </div>
         <%@expand MENU_YESNO3 "autoassign_variants" "id" "Assign variants automatically" "250" %>
@@ -531,10 +519,9 @@ function idDialogOnChange()
     $("#edit-super-div").toggle(<s:v type="jsbool" value="prob_id > 0" />);
     $("#edit-variant_num-div").toggle(<s:v type="jsbool" value="prob_id > 0" />);
     var var_num = parseInt($("#edit-variant_num").val());
-    var num = var_num;
-    if (!num || num <= 1) num = 1;
-    $("#edit-problem_dir").attr("rows", num);
-    $("#edit-autoassign_variants-div").toggle(var_num > 0);
+    if (isNaN(var_num)) var_num = <s:v value="problem_dir_rows" />;
+    $("#edit-problem_dir").attr("rows", Math.max(1, var_num));
+    $("#edit-autoassign_variants-div").toggle(var_num > 1);
 }
 
 function popupFilesDialog(e, skipField)
@@ -743,8 +730,10 @@ function viewDialogOnChange(field)
 
             <s:tr attr="form_row_attrs[row ^= 1]" id="orig-variant_num-div">
                 <td>Number of variants:</td>
-                <td><s:textfield id="orig-variant_num" readonly="readonly" name="param" value="prob->variant_num" size="48" maxlength="1024" checkExpr="> 0" /><%
-    if (prob->variant_num <= 0) {
+                <td><s:textfield id="orig-variant_num" readonly="readonly" name="param" value="prob->variant_num" size="48" maxlength="1024" checkExpr=">= 0" /><%
+    if (prob->variant_num < 0 && problem_dir_rows > 1) {
+%>(<i>Inherited: <s:v value="problem_dir_rows" /></i>)<%
+    } else if (prob->variant_num <= 1) {
 %>(<i>No variants</i>)<%
     }
 %></td>
@@ -2476,8 +2465,6 @@ bottom_links: ;
 cleanup:
   xfree(alloc_value);
   tmp_prob = prepare_problem_free(tmp_prob);
-  resolved_prob = prepare_problem_free(resolved_prob);
-  resolved_sup = prepare_problem_free(resolved_sup);
   xfree(problem_dir_edit);
   l10n_resetlocale();
   html_armor_free(&ab);
