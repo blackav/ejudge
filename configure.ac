@@ -1,4 +1,4 @@
-dnl Copyright (C) 2004-2025 Alexander Chernov <cher@ejudge.ru>
+dnl Copyright (C) 2004-2026 Alexander Chernov <cher@ejudge.ru>
 
 AC_INIT([ejudge],[3])
 AC_PREREQ([2.71])
@@ -343,6 +343,11 @@ then
 AC_MSG_FAILURE([expat XML parsing library missing])
 fi
 
+if pkg-config --atleast-version 2.9.0 expat
+then
+  ac_cv_has_expat_290=1
+fi
+
 dnl check zlib library
 AC_CHECK_HEADER([zlib.h],[ac_cv_has_zlib=1],[ac_cv_has_zlib=0])
 if [[ x"${ac_cv_has_zlib}" != x1 ]]
@@ -524,7 +529,7 @@ then
   [[ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ]] && ac_cv_libcap_lib_dir=""
 else
   [[ x"${ac_cv_libcap_include_dir}" = x -o x"${ac_cv_libcap_include_dir}" = xyes -o x"${ac_cv_libcap_include_dir}" = xno ]] && ac_cv_libcap_include_dir="${ac_cv_libcap_root}/include"
-  [[ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ]] && ac_cv_libcap_lib_dir="${ac_cv_expat_root}/lib"
+  [[ x"${ac_cv_libcap_lib_dir}" = x -o x"${ac_cv_libcap_lib_dir}" = xyes -o x"${ac_cv_libcap_lib_dir}" = xno ]] && ac_cv_libcap_lib_dir="${ac_cv_libcap_root}/lib"
 fi
 
 ac_cv_libcap_include_opt=
@@ -1012,32 +1017,32 @@ fi
 if [[ x"${ac_cv_enable_libmongoc}" != xdisable ]]
 then
   AC_MSG_CHECKING([for libmongoc])
-  dnl mongo-c-driver 2.x installs its pkg-config file as mongoc2
-  if pkg-config --exists mongoc2
+  if pkg-config --atleast-version 2 mongoc2
   then
-    AC_MSG_RESULT([yes (mongoc2)])
-    ac_cv_has_libmongoc=2
-    ac_cv_libmongoc_pc=mongoc2
+    AC_MSG_RESULT([yes])
+    ac_cv_has_libmongoc=3
   elif pkg-config --atleast-version 1.13.0 libmongoc-1.0
   then
     AC_MSG_RESULT([yes])
     ac_cv_has_libmongoc=2
-    ac_cv_libmongoc_pc=libmongoc-1.0
   elif pkg-config --exists libmongoc-1.0
   then
     AC_MSG_RESULT([yes])
     ac_cv_has_libmongoc=1
-    ac_cv_libmongoc_pc=libmongoc-1.0
   else
     AC_MSG_RESULT([no])
     ac_cv_has_libmongoc=
   fi
 fi
 
-if [[ x"${ac_cv_has_libmongoc}" != x ]]
+if [[ x"${ac_cv_has_libmongoc}" == x3 ]]
 then
-  ac_cv_libmongoc_cflags=`pkg-config --cflags ${ac_cv_libmongoc_pc}`
-  ac_cv_libmongoc_libs=`pkg-config --libs ${ac_cv_libmongoc_pc}`
+  ac_cv_libmongoc_cflags=`pkg-config --cflags mongoc2`
+  ac_cv_libmongoc_libs=`pkg-config --libs mongoc2`
+elif [[ x"${ac_cv_has_libmongoc}" != x ]]
+then
+  ac_cv_libmongoc_cflags=`pkg-config --cflags libmongoc-1.0`
+  ac_cv_libmongoc_libs=`pkg-config --libs libmongoc-1.0`
 fi
 
 if [[ x"${ac_cv_has_libmongoc}" = x ]]
@@ -1227,6 +1232,7 @@ AC_SUBST(ac_cv_exe_suffix)
 AC_SUBST(ac_cv_expat_root)
 AC_SUBST(ac_cv_expat_include_opt)
 AC_SUBST(ac_cv_expat_lib_opt)
+AC_SUBST(ac_cv_has_expat_290)
 AC_SUBST(ac_cv_libcap_root)
 AC_SUBST(ac_cv_libcap_include_opt)
 AC_SUBST(ac_cv_libcap_lib_opt)
@@ -1289,6 +1295,11 @@ AC_SUBST(ac_cv_libmongoc_libs)
 AC_SUBST(ac_cv_primary_user)
 AC_SUBST(ac_cv_compile_user)
 AC_SUBST(ac_cv_exec_user)
+
+if [[ x"${ac_cv_has_expat_290}" = x1 ]]
+then
+  AC_DEFINE(CONF_HAS_EXPAT_290,1)
+fi
 
 if [[ x"${ac_cv_has_regex}" = x1 ]]
 then
@@ -1522,7 +1533,10 @@ then
   AC_DEFINE(R_HAS___INT64, 1)
 fi
 
-if [[ x"${ac_cv_has_libmongoc}" = x2 ]]
+if [[ x"${ac_cv_has_libmongoc}" = x3 ]]
+then
+  AC_DEFINE(HAVE_LIBMONGOC, 3)
+elif [[ x"${ac_cv_has_libmongoc}" = x2 ]]
 then
   AC_DEFINE(HAVE_LIBMONGOC, 2)
 elif [[ x"${ac_cv_has_libmongoc}" = x1 ]]

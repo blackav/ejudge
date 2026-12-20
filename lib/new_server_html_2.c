@@ -851,7 +851,7 @@ ns_write_priv_all_runs(
       }
       review_status_str = "";
       if (pe->review_gen) {
-        if (pe->review_status == RERS_COMPLETE) {
+        if (pe->review_status == RERS_COMPLETE || pe->review_status == RERS_COMPLETE_HIDDEN) {
           review_status_str = "✅";
         } else if (pe->review_status == RERS_FAILED || pe->review_status == RERS_CANCELED) {
           review_status_str = "❎";
@@ -861,7 +861,7 @@ ns_write_priv_all_runs(
       }
       hidden_review_status_str = "";
       if (pe->hidden_review_gen) {
-        if (pe->hidden_review_status == RERS_COMPLETE) {
+        if (pe->hidden_review_status == RERS_COMPLETE || pe->hidden_review_status == RERS_COMPLETE_HIDDEN) {
           hidden_review_status_str = "✨";
         } else if (pe->hidden_review_status == RERS_FAILED || pe->hidden_review_status == RERS_CANCELED) {
           hidden_review_status_str = "⚠️";
@@ -1395,8 +1395,6 @@ ns_write_all_clars(
   } else if (phr->role != USER_ROLE_ADMIN && mode_clar > CLAR_FILTER_NONE - 1) {
     mode_clar = 0;
   }
-
-  fprintf(f, "<hr><h2>%s</h2>\n", _("Messages"));
 
   start = run_get_start_time(cs->runlog_state);
   total = clar_get_total(cs->clarlog_state);

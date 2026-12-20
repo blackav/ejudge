@@ -3408,13 +3408,14 @@ run_review_list(
         runlog_state_t state,
         const struct run_review_filter *filter,
         struct run_review **p_result,
-        size_t *p_count)
+        size_t *p_count,
+        size_t *p_total_count)
 {
   if (!state->iface->list_reviews) {
     ERR_R("list_reviews is not implemented");
   } else {
     touch_last_update_time_us(state);
-    return state->iface->list_reviews(state->cnts, filter, p_result, p_count);
+    return state->iface->list_reviews(state->cnts, filter, p_result, p_count, p_total_count);
   }
   return -1;
 }
@@ -3464,6 +3465,22 @@ run_review_update_view_counter(
   } else {
     touch_last_update_time_us(state);
     return state->iface->update_review_view_counter(state->cnts, run_id, generation);
+  }
+}
+
+int
+run_review_fetch_by_serial_id(
+        runlog_state_t state,
+        int64_t serial_id,
+        uint64_t field_mask,
+        struct run_review *p_result)
+{
+  if (!state->iface->fetch_review_by_crg) {
+    ERR_R("fetch_review_by_serial_id is not implemented");
+    return -1;
+  } else {
+    touch_last_update_time_us(state);
+    return state->iface->fetch_review_by_serial_id(state->cnts, serial_id, field_mask, p_result);
   }
 }
 

@@ -1,6 +1,6 @@
 /* -*- mode: c -*- */
 
-/* Copyright (C) 2002-2022 Alexander Chernov <cher@ejudge.ru> */
+/* Copyright (C) 2002-2026 Alexander Chernov <cher@ejudge.ru> */
 
 /*
  * This program is free software; you can redistribute it and/or modify
@@ -15,6 +15,7 @@
  */
 
 #include "userlist_clnt/private.h"
+#include "ejudge/ej_limits.h"
 
 int
 userlist_clnt_login(
@@ -52,11 +53,11 @@ userlist_clnt_login(
   if (!passwd) passwd = "";
   login_len = strlen(login);
   passwd_len = strlen(passwd);
-  if (login_len > 254) {
+  if (login_len > EJ_MAX_LOGIN_LEN) {
     r = -ULS_ERR_INVALID_LOGIN;
     goto cleanup;
   }
-  if (passwd_len > 254) {
+  if (passwd_len > EJ_MAX_PASSWORD_LEN) {
     r = -ULS_ERR_INVALID_PASSWORD;
     goto cleanup;
   }

@@ -136,9 +136,18 @@
     <% if (phr->role >= USER_ROLE_ADMIN) { %>
             <li><s:a ac="server-info-page"><s:_>Server Info</s:_></s:a></li><br/>
     <% } %>
+    <% if (phr->role >= USER_ROLE_ADMIN) { %>
+            <li><s:a ac="reviews-page"><s:_>All reviews</s:_></s:a></li><br/>
+    <% } %>
     <% if (phr->role >= USER_ROLE_JUDGE && opcaps_check(phr->caps, OPCAP_PREMOD_REVIEW) >= 0) {%>
-            <li><s:a ac="premoderate-page"><s:_>Premoderate reviews</s:_></s:a></li><br/>
-            <li><s:a ac="postapprove-page"><s:_>Postapprove reviews</s:_></s:a></li><br/>
+<s:url name="PremoderateUrl" ac="reviews-page">
+    <s:param name="mode" value="1" />
+</s:url>
+<s:url name="PostapproveUrl" ac="reviews-page">
+    <s:param name="mode" value="2" />
+</s:url>
+            <li><s:a url="PremoderateUrl"><s:_>Premoderate reviews</s:_></s:a></li><br/>
+            <li><s:a url="PostapproveUrl"><s:_>Postapprove reviews</s:_></s:a></li><br/>
     <% } %>
         </ul>
     </li>
@@ -604,6 +613,13 @@
 
 <%
   if (opcaps_check(phr->caps, OPCAP_VIEW_CLAR) >= 0) {
+%>
+<hr/><h2><s:_>Messages</s:_><%
+    if (cs->external_review_enabled > 0 && phr->role >= USER_ROLE_JUDGE && opcaps_check(phr->caps, OPCAP_COMMENT_RUN) >= 0) {
+%> [<s:a url="PostapproveUrl"><s:_>Postapprove reviews</s:_></s:a>]<%
+    }
+%></h2>
+<%
     ns_write_all_clars(out_f, phr, cnts, extra, filter_mode_clar,
                        filter_first_clar_str, filter_last_clar_str);
   }

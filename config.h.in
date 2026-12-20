@@ -202,5 +202,8 @@
 /* hiredis available */
 #undef CONF_HAS_HIREDIS
 
+/* new expat with 64-bit positions */
+#undef CONF_HAS_EXPAT_290
+
 #endif /* __CONFIG_H__ */
 

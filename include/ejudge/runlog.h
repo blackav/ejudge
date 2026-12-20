@@ -650,6 +650,7 @@ enum
   RERS_REVIEWING,
   RERS_WAITING_APPROVAL,
   RERS_COMPLETE,
+  RERS_COMPLETE_HIDDEN,
   RERS_CANCELED,
   RERS_FAILED,
 
@@ -778,6 +779,8 @@ struct run_review_filter
   int64_t serial_id;
   int64_t *serial_id_list;
   int serial_id_count;
+  int64_t serial_id_gt;
+  int64_t serial_id_lt;
   int64_t run_serial_id;
   int64_t *run_serial_id_list;
   int run_serial_id_count;
@@ -818,7 +821,10 @@ struct run_review_filter
   int64_t user_open_time_us_before;
   int offset;
   int count;
+  uint64_t *order_by;
+  int order_by_count;
   unsigned char *raw_filter_str;
+  _Bool need_total_count;
 };
 
 void
@@ -851,7 +857,8 @@ run_review_list(
         runlog_state_t state,
         const struct run_review_filter *filter,
         struct run_review **p_result,
-        size_t *p_count);
+        size_t *p_count,
+        size_t *p_total_count);
 
 int
 run_review_update(
@@ -874,9 +881,25 @@ run_review_update_view_counter(
         int run_id,
         int generation);
 
+int
+run_review_fetch_by_serial_id(
+        runlog_state_t state,
+        int64_t serial_id,
+        uint64_t field_mask,
+        struct run_review *p_result);
+
 const unsigned char *
 run_unparse_review_status(unsigned val);
 int
 run_parse_review_status(const char *s);
+
+const unsigned char *
+run_unparse_review_purpose(unsigned val);
+
+const unsigned char *
+run_unparse_utime_t(
+        unsigned char *buf,
+        size_t size,
+        int64_t ts);
 
 #endif /* __RUNLOG_H__ */

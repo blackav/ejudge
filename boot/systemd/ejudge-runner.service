@@ -1,6 +1,6 @@
 [Unit]
 Description=Ejudge Contest Management System
-After=network.target
+After=cloud-init.target
 Wants=network-online.target
 
 [Service]

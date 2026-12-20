@@ -126,4 +126,13 @@
 /* max number of problems to use stack for problem properties */
 #define EJ_MAX_PINFO_ON_STACK 1024
 
+/* max user login length */
+#define EJ_MAX_LOGIN_LEN 254
+
+/* max user email length */
+#define EJ_MAX_EMAIL_LEN 254
+
+/* max password length */
+#define EJ_MAX_PASSWORD_LEN 254
+
 #endif /* __EJ_LIMITS_H__ */

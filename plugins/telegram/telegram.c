@@ -49,6 +49,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <errno.h>
+#include <limits.h>
 
 static struct common_plugin_data *
 init_func(void);
