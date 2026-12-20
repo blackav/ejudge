@@ -33,8 +33,10 @@
 #include <errno.h>
 #include <string.h>
 
+#if HAVE_LIBMONGOC - 0 > 0
 struct _bson_t;
 typedef struct _bson_t ej_bson_t;
+#endif
 
 #define TELEGRAM_USERS_TABLE_NAME "telegram_users"
 
