@@ -2781,6 +2781,9 @@ serve_run_request(
   if (prob->debug_flags > 0) {
     srpp->debug_flags = prob->debug_flags;
   }
+  if (prob->nice > 0) {
+    srpp->nice = prob->nice;
+  }
   if (prob->exchange_dir && prob->exchange_dir[0]) {
     srpp->exchange_dir = xstrdup(prob->exchange_dir);
   }

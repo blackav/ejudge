@@ -1347,6 +1347,8 @@ struct section_problem_data
   int forced_test_count;
   /** debug flags */
   int debug_flags;
+  /** nice value (priority) */
+  int nice;
 
   /** external id (for external application binding) */
   unsigned char *extid;

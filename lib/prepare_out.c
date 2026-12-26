@@ -1436,6 +1436,9 @@ prepare_unparse_prob(
   if (prob->debug_flags >= 0) {
     fprintf(f, "debug_flags = %d\n", prob->debug_flags);
   }
+  if (prob->nice >= 0) {
+    fprintf(f, "nice = %d\n", prob->nice);
+  }
   if (prob->umask && prob->umask[0])
     fprintf(f, "umask = \"%s\"\n", CARMOR(prob->umask));
 
@@ -1990,6 +1993,9 @@ prepare_unparse_actual_prob(
   }
   if (prob->debug_flags > 0) {
     fprintf(f, "debug_flags = %d\n", prob->debug_flags);
+  }
+  if (prob->nice > 0) {
+    fprintf(f, "nice = %d\n", prob->nice);
   }
   if (prob->umask && prob->umask[0])
     fprintf(f, "umask = \"%s\"\n", CARMOR(prob->umask));
