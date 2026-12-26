@@ -159,6 +159,7 @@ struct ProblemInfo
     unsigned char *xml_validator_path;
     unsigned char *xml_main_solution_path;
     strarray_t xml_source_path;
+    strarray_t header_paths;
     unsigned char *testlib_h_path;
 
     int test_a, test_u;
@@ -1425,6 +1426,7 @@ free_problem_infos(struct ProblemSet *probset)
         xfree(pi->xml_validator_path);
         xfree(pi->xml_main_solution_path);
         xstrarrayfree(&pi->xml_source_path);
+        xstrarrayfree(&pi->header_paths);
         xfree(pi->testlib_h_path);
 
         for (int i = 0; i < pi->test_u; ++i) {
@@ -2649,6 +2651,28 @@ save_valuer_cfg(
     return 0;
 }
 
+static void
+remember_resource(struct ProblemInfo *pi, const unsigned char *path)
+{
+    if (!path || !*path || !strcmp(path, "files/problem.tex")) return;
+
+    // Keep importing the last resource, even when it is not a header.
+    xfree(pi->tex_path);
+    pi->tex_path = xstrdup(path);
+
+    // A checker or interactor can include more than just testlib.h.
+    // Only flat headers have an unambiguous destination next to these sources.
+    if (strncmp(path, "files/", 6)) return;
+    const unsigned char *name = path + 6;
+    if (!*name || *name == '.' || strchr(name, '/') || strchr(name, '\\')) return;
+    const unsigned char *ext = strrchr(name, '.');
+    if (!ext || (strcmp(ext, ".h") && strcmp(ext, ".hpp") &&
+                 strcmp(ext, ".hh") && strcmp(ext, ".hxx"))) return;
+
+    xexpand(&pi->header_paths);
+    pi->header_paths.v[pi->header_paths.u++] = xstrdup(path);
+}
+
 static int
 new_parse_polygon_xml(
         FILE *log_f,
@@ -2833,16 +2857,10 @@ new_parse_polygon_xml(
         if (ppx->files->resources) {
             for (int i = 0; i < ppx->files->resources->n.u; ++i) {
                 struct ppxml_file *ppf = ppx->files->resources->n.v[i];
-                if (ppf->path && ppf->path[0]) {
-                    if (!strcmp(ppf->path, "files/problem.tex")) {
-                        // ignore it
-                    } else {
-                        xfree(pi->tex_path);
-                        pi->tex_path = xstrdup(ppf->path);
-                    }
-                    if (!strcmp(ppf->path, "files/testlib.h")) {
-                        pi->testlib_h_path = xstrdup(ppf->path);
-                    }
+                remember_resource(pi, ppf->path);
+                if (ppf->path && !strcmp(ppf->path, "files/testlib.h")) {
+                    xfree(pi->testlib_h_path);
+                    pi->testlib_h_path = xstrdup(ppf->path);
                 }
             }
         }
@@ -3223,14 +3241,7 @@ old_parse_polygon_xml(
                                 }
                             }
                             (void) type;
-                            if (path) {
-                                if (!strcmp(path, "files/problem.tex")) {
-                                    // ignore it
-                                } else {
-                                    xfree(pi->tex_path);
-                                    pi->tex_path = xstrdup(path);
-                                }
-                            }
+                            remember_resource(pi, path);
                         }
                     }
                 }
@@ -3881,6 +3892,21 @@ process_polygon_zip(
             unlink(path3);
             removed_flag = 1;
         }
+    }
+
+    for (int i = 0; i < pi->header_paths.u; ++i) {
+        const unsigned char *path = pi->header_paths.v[i];
+        // The existing copies below retain precedence for the last resource
+        // and, for modern packages, the canonical testlib.h.
+        if (pi->testlib_h_path && !strcmp(path, pi->testlib_h_path)) continue;
+        if (!strcmp(lastname_view(path), lastname_view(pi->tex_path))) continue;
+        unsigned char dst_path[PATH_MAX];
+        if (snprintf(dst_path, sizeof(dst_path), "%s/%s", problem_path,
+                     lastname_view(path)) >= (int) sizeof(dst_path)) {
+            fprintf(log_f, "path for resource '%s' is too long\n", path);
+            goto zip_error;
+        }
+        if (copy_from_zip(log_f, pkt, zif, zid, zip_path, path, dst_path)) goto zip_error;
     }
 
     if (pi->tex_path && pi->tex_path[0]) {
