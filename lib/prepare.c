@@ -511,6 +511,7 @@ static const struct config_parse_info section_problem_params[] =
   PROBLEM_PARAM(checker_max_rss_size, "E"),
   PROBLEM_PARAM(forced_test_count, "d"),
   PROBLEM_PARAM(debug_flags, "d"),
+  PROBLEM_PARAM(nice, "d"),
 
   PROBLEM_PARAM(super, "s"),
   PROBLEM_PARAM(short_name, "s"),
@@ -1370,6 +1371,7 @@ prepare_problem_init_func(struct generic_section_config *gp)
   p->normalization_val = -1;
   p->forced_test_count = -1;
   p->debug_flags = -1;
+  p->nice = -1;
 }
 
 void prepare_free_testsets(int t, struct testset_info *p);
@@ -2804,6 +2806,7 @@ prepare_problem(
   prepare_set_prob_value(CNTSPROB_use_tgz, prob, aprob, g);
   prepare_set_prob_value(CNTSPROB_forced_test_count, prob, aprob, g);
   prepare_set_prob_value(CNTSPROB_debug_flags, prob, aprob, g);
+  prepare_set_prob_value(CNTSPROB_nice, prob, aprob, g);
 
   if (!prob->md_file && aprob && aprob->md_file) {
     sformat_message_2(&prob->md_file, 0, aprob->md_file, 0, prob, 0, 0, 0, 0, 0, 0);
@@ -6289,6 +6292,10 @@ prepare_set_prob_value(
     if (out->debug_flags < 0 && abstr) out->debug_flags = abstr->debug_flags;
     break;
 
+  case CNTSPROB_nice:
+    if (out->nice < 0 && abstr) out->nice = abstr->nice;
+    break;
+
   case CNTSPROB_checker_max_vm_size:
     if (out->checker_max_vm_size < 0 && abstr) out->checker_max_vm_size = abstr->checker_max_vm_size;
     break;
@@ -6961,6 +6968,7 @@ prepare_set_all_prob_values(
     CNTSPROB_checker_max_rss_size,
     CNTSPROB_forced_test_count,
     CNTSPROB_debug_flags,
+    CNTSPROB_nice,
     //CNTSPROB_extid,
     //CNTSPROB_score_view,
     //CNTSPROB_score_view_text,

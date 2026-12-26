@@ -192,6 +192,7 @@ enum { DEFAULT_LIMIT_CPU_TIME_MS = 1000 };
 
 // resource limits
 static int limit_umask = -1;
+static int limit_nice = 0;
 static int limit_open_files = -1;
 static long long limit_stack_size = -1;
 static long long limit_vm_size = -1;
@@ -2124,6 +2125,7 @@ extract_size(const char **ppos, int init_offset, const char *opt_name)
  *   lR<Z>  - set RSS limit
  *   lf<Z>  - set file size limit
  *   lu<N>  - set user processes limit
+ *   ln<N>  - set nice value
  *   ol<S>  - set programming language name
  *   s0     - disable syscall filtering
  *   se     - enable execve(at)
@@ -2308,6 +2310,15 @@ main(int argc, char *argv[])
                     ffatal("invalid umask");
                 }
                 limit_umask = v & 0777;
+                opt = eptr;
+            } else if (*opt == 'l' && opt[1] == 'n') {
+                char *eptr = NULL;
+                errno = 0;
+                long v = strtol(opt + 2, &eptr, 8);
+                if (errno || eptr == opt + 2 || v < 0 || v > 20) {
+                    ffatal("invalid nice");
+                }
+                limit_nice = v;
                 opt = eptr;
             } else if (*opt == 'l' && opt[1] == 'o') {
                 char *eptr = NULL;
@@ -2618,6 +2629,9 @@ main(int argc, char *argv[])
 
             if (limit_umask >= 0) {
                 umask(limit_umask & 0777);
+            }
+            if (limit_nice > 0) {
+                nice(limit_nice);
             }
 
             /* not yet supported: RLIMIT_MEMLOCK, RLIMIT_MSGQUEUE, RLIMIT_NICE, RLIMIT_RTPRIO, RLIMIT_SIGPENDING */

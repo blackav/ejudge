@@ -120,6 +120,7 @@ struct tTask
   int    max_prio_value;        /* max real-time priority */
   int    max_pending_count;     /* max number of pending signals */
   int    umask;                 /* process umask */
+  int    nice;                  /* process nice value (priority) */
   int    ctl_socket_fd_1;       /* this side of the control socket */
   int    ctl_socket_fd_2;       /* other side of the control socket */
   int    user_serial;           /* executing user serial */
@@ -165,8 +166,10 @@ static int   volatile pidused;  /* used entries in pidarr, statarr */
 static tTask **task_v;          /* task descriptors */
 static int     task_u;          /* used entries in task_v */
 static int     task_a;          /* allocated entries */
+__attribute__((unused))
 static int     task_active;     /* number of active tasks */
 
+__attribute((unused))
 static int     verbose_flag;    /* 1 - report info of started processes */
 
 static int linux_ms_time_limit = -1;
@@ -1260,6 +1263,15 @@ task_SetUmask(tTask *tsk, int umask)
 }
 
 int
+task_SetNice(tTask *tsk, int nice)
+{
+  task_init_module();
+  ASSERT(tsk);
+  tsk->nice = nice;
+  return 0;
+}
+
+int
 task_DisableCoreDump(tTask *tsk)
 {
   task_init_module();
@@ -1780,6 +1792,9 @@ task_StartContainer(tTask *tsk)
   if (tsk->umask >= 0) {
     fprintf(spec_f, "lm%3o", tsk->umask);
   }
+  if (tsk->nice > 0) {
+    fprintf(spec_f, "ln%d", tsk->nice);
+  }
 
   long long max_time_ms = 0;
   if (tsk->max_time_millis > 0) {
@@ -2249,6 +2264,9 @@ task_Start(tTask *tsk)
     }
     if (tsk->umask >= 0) {
       umask(tsk->umask & 0777);
+    }
+    if (tsk->nice > 0) {
+      nice(tsk->nice);
     }
 
     /* set millisecond time limit */
