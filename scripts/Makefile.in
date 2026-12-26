@@ -51,10 +51,15 @@ LANG_CONFIG_DIR=@ac_cv_lang_config_dir@
 
 include files.make
 
-# do nothing on all
-all :
+# Keep both launchers self-contained: runjava2 is installed with its
+# compiler configuration already embedded, and launch scripts may be copied.
+JAVA_TEMPLATES = runjava.in runjava2.in
+all: $(JAVA_TEMPLATES)
 
-install :
+$(JAVA_TEMPLATES): %.in: %.head jar-language.sh runjava.tail
+	cat $^ > $@.tmp && chmod +x $@.tmp && mv $@.tmp $@
+
+install: $(JAVA_TEMPLATES)
 	mkdir -p "${DESTDIR}${LANG_SCRIPT_DIR}"
 	mkdir -p "${DESTDIR}${LANG_SCRIPT_DIR}/in"
 	for i in ${SCRIPTS_IN}; do j="${DESTDIR}${LANG_SCRIPT_DIR}/in/$$i"; if [ "${PRESERVE}" = 1 ]; then if [ -f "$$j" ]; then rm -f "$$j.new"; install -m 0755 "$$i" "$$j.new"; else install -m 0755 "$$i" "$$j"; fi; else if [ -f "$$j" ]; then if ! diff -q "$$i" "$$j" >/dev/null 2>&1; then rm -f "$$j.old"; mv "$$j" "$$j.old"; fi; fi; install -m 0755 "$$i" "$$j"; fi; done
@@ -66,6 +71,6 @@ install :
 clean:
 
 distclean:
-	rm -f Makefile ${SCRIPTS}
+	rm -f Makefile ${SCRIPTS} $(JAVA_TEMPLATES)
 	rm -f config.d/*
 	-rmdir config.d
