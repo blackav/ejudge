@@ -82,6 +82,7 @@ int      task_SetMaxTime(tpTask, int);
 int      task_SetMaxTimeMillis(tpTask, int);
 int      task_SetMaxRealTime(tpTask, int);
 int      task_SetMaxRealTimeMillis(tpTask, int);
+int      task_SetNice(tpTask, int);
 
 int      task_PutEnv(tpTask, char const *);
 int      task_SetEnv(tTask *tsk, const char *name, const char *value);
