@@ -4534,6 +4534,9 @@ run_one_test(
       task_SetUmask(tsk, umask);
     }
   }
+  if (srpp->nice > 0) {
+    task_SetNice(tsk, srpp->nice);
+  }
   if (srpp->enable_control_socket) {
     task_SetControlSocket(tsk, cfd[0], cfd[1]);
   }
