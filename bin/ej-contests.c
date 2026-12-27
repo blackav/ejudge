@@ -924,7 +924,6 @@ setup_spool_dirs(const struct ejudge_cfg *config, struct server_framework_state 
 #endif /* EJUDGE_RUN_SPOOL_DIR */
 }
 
-extern int ej_bson_force_link_dummy;
 extern int ej_bson_new_force_link_dummy;
 
 static void *forced_symbols[] __attribute__((unused,used)) =
