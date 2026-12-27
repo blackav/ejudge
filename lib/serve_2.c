@@ -1154,7 +1154,7 @@ serve_check_telegram_reminder(
     args[6] = pr_too_old_buf;
     snprintf(unans_clar_buf, sizeof(unans_clar_buf), "%d", trdata.unans_clars);
     args[7] = unans_clar_buf;
-    args[8] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : "";
+    args[8] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : (const unsigned char *) "";
     args[9] = NULL;
     send_job_packet(config, (unsigned char**) args);
   }
@@ -2930,7 +2930,8 @@ serve_send_clar_notify_telegram(
   args[2] = cnts->telegram_admin_chat_id;
   args[3] = text_s;
   args[4] = "";
-  args[5] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : "";
+  args[5] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : (const unsigned char *) "";
+  args[6] = NULL;
   send_job_packet(config, (unsigned char**) args);
 
   free(text_s); text_s = NULL;
@@ -3073,7 +3074,7 @@ serve_telegram_notify_on_submit(
   }
   args[8] = probname;
   args[9] = run_status_str(new_status, buf4, sizeof(buf4), 0, 0);
-  args[10] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : "";
+  args[10] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : (const unsigned char *) "";
   args[11] = NULL;
   send_job_packet(config, (unsigned char **) args);
 }
@@ -3124,7 +3125,7 @@ serve_telegram_check_failed(
     probname = cs->probs[re->prob_id]->short_name;
   }
   args[8] = probname;
-  args[9] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : "";
+  args[9] = cnts->telegram_admin_thread_id ? cnts->telegram_admin_thread_id : (const unsigned char *) "";
   args[10] = NULL;
   send_job_packet(config, (unsigned char **) args);
 }
