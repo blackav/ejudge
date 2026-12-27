@@ -83,3 +83,5 @@ compile_commands.json
 /ej-agent-server
 /tools/texttostring
 /ej-postgres-init
+/scripts/runjava.in
+/scripts/runjava2.in
