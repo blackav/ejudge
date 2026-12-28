@@ -83,13 +83,11 @@ enum UpdateState
     STATE_LAST,
 };
 
-struct GroupInfo;
 struct TestInfo
 {
     int serial;
     int score;
     unsigned char *group;
-    struct GroupInfo *gi;
     unsigned char sample;
 };
 
@@ -3446,6 +3444,14 @@ fix_mathjax_link(
     replace(p_data, p_size, from_pattern, sizeof(from_pattern)-1, to_pattern, sizeof(to_pattern)-1);
 }
 
+static int
+compare_group_first_test(const void *p1, const void *p2)
+{
+    const struct GroupInfo *g1 = p1;
+    const struct GroupInfo *g2 = p2;
+    return (g1->first_test > g2->first_test) - (g1->first_test < g2->first_test);
+}
+
 static void
 process_polygon_zip(
         FILE *log_f,
@@ -3560,6 +3566,37 @@ process_polygon_zip(
             }
         }
     }
+    // generate test_score_list, if required
+    int test_score_list_required = 0;
+    int test_group_required = 0;
+    for (int i = 0; i < pi->test_u; ++i) {
+        struct TestInfo *ti = &pi->tests[i];
+        if (ti->score > 0) {
+            test_score_list_required = 1;
+        }
+        if (ti->group && *ti->group) {
+            test_group_required = 1;
+            struct GroupInfo *gi = NULL;
+            for (int j = 0; j < pi->group_u; ++j) {
+                if (!strcmp(pi->groups[j].name, ti->group)) {
+                    gi = &pi->groups[j];
+                }
+            }
+            if (!gi) {
+                fprintf(log_f, "group '%s' referred in test %d does not exist\n", ti->group, ti->serial);
+                goto zip_error;
+            }
+            if (ti->serial < gi->first_test) gi->first_test = ti->serial;
+            if (ti->serial > gi->last_test) gi->last_test = ti->serial;
+        }
+    }
+
+    // Group declarations in Polygon XML need not follow test order.
+    // Match gvaluer, which processes groups by their first test.
+    if (pi->group_u > 1) {
+        qsort(pi->groups, pi->group_u, sizeof(pi->groups[0]), compare_group_first_test);
+    }
+
     for (int i = 0; i < pi->group_u; ++i) {
         struct GroupInfo *gi1 = &pi->groups[i];
         for (int j = 0; j < gi1->dep_u; ++j) {
@@ -3583,32 +3620,6 @@ process_polygon_zip(
                 fprintf(log_f, "test group '%s' depends on forward group '%s'\n", gi1->name, pi->groups[gi2_ind].name);
                 goto zip_error;
             }
-        }
-    }
-
-    // generate test_score_list, if required
-    int test_score_list_required = 0;
-    int test_group_required = 0;
-    for (int i = 0; i < pi->test_u; ++i) {
-        struct TestInfo *ti = &pi->tests[i];
-        if (ti->score > 0) {
-            test_score_list_required = 1;
-        }
-        if (ti->group && *ti->group) {
-            test_group_required = 1;
-            struct GroupInfo *gi = NULL;
-            for (int j = 0; j < pi->group_u; ++j) {
-                if (!strcmp(pi->groups[j].name, ti->group)) {
-                    gi = &pi->groups[j];
-                }
-            }
-            if (!gi) {
-                fprintf(log_f, "group '%s' referred in test %d does not exist\n", ti->group, ti->serial);
-                goto zip_error;
-            }
-            ti->gi = gi;
-            if (ti->serial < gi->first_test) gi->first_test = ti->serial;
-            if (ti->serial > gi->last_test) gi->last_test = ti->serial;
         }
     }
 
