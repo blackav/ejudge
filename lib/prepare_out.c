@@ -357,6 +357,10 @@ prepare_unparse_global(
             num_to_size_str(nbuf, sizeof(nbuf), global->max_clar_total));
   if (global->max_clar_num != DFLT_G_MAX_CLAR_NUM)
     fprintf(f, "max_clar_num = %d\n", global->max_clar_num);
+
+  if (global->submit_cooldown != DFLT_G_SUBMIT_COOLDOWN)
+    fprintf(f, "submit_cooldown = %d\n", global->submit_cooldown);
+
   if (global->team_page_quota != DFLT_G_TEAM_PAGE_QUOTA)
     fprintf(f, "team_page_quota = %d\n", global->team_page_quota);
   if (global->time_between_submits >= 0)

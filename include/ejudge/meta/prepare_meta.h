@@ -13,6 +13,7 @@ enum
   CNTSGLOB_max_run_size,
   CNTSGLOB_max_run_total,
   CNTSGLOB_max_run_num,
+  CNTSGLOB_submit_cooldown,
   CNTSGLOB_max_clar_size,
   CNTSGLOB_max_clar_total,
   CNTSGLOB_max_clar_num,

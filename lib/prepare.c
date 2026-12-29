@@ -78,6 +78,7 @@ static const struct config_parse_info section_global_params[] =
   GLOBAL_PARAM(max_clar_size, "d"),
   GLOBAL_PARAM(max_clar_total, "d"),
   GLOBAL_PARAM(max_clar_num, "d"),
+  GLOBAL_PARAM(submit_cooldown, "d"),
 
   GLOBAL_PARAM(board_fog_time, "d"),
   GLOBAL_PARAM(board_unfog_time, "d"),
@@ -3415,6 +3416,8 @@ set_defaults(
     GLOBAL_INIT_NUM_FIELD(max_clar_num, DFLT_G_MAX_CLAR_NUM);
     GLOBAL_INIT_NUM_FIELD(max_clar_total, DFLT_G_MAX_CLAR_TOTAL);
   }
+  if (g->submit_cooldown == -1)
+    g->submit_cooldown = DFLT_G_SUBMIT_COOLDOWN;
 
   /* timings */
   if (g->board_fog_time < 0) {
@@ -5438,6 +5441,7 @@ prepare_set_global_defaults(
   if (!g->max_clar_size) g->max_clar_size = DFLT_G_MAX_CLAR_SIZE;
   if (!g->max_clar_total) g->max_clar_total = DFLT_G_MAX_CLAR_TOTAL;
   if (!g->max_clar_num) g->max_clar_num = DFLT_G_MAX_CLAR_NUM;
+  if (g->submit_cooldown < 0) g->submit_cooldown = DFLT_G_SUBMIT_COOLDOWN;
   if (g->board_fog_time < 0) g->board_fog_time = DFLT_G_BOARD_FOG_TIME;
   if (g->board_unfog_time < 0) g->board_unfog_time = DFLT_G_BOARD_UNFOG_TIME;
   if (g->autoupdate_standings < 0) {
@@ -5713,6 +5717,7 @@ prepare_new_global_section(int contest_id, const unsigned char *root_dir,
   global->max_clar_size = DFLT_G_MAX_CLAR_SIZE;
   global->max_clar_total = DFLT_G_MAX_CLAR_TOTAL;
   global->max_clar_num = DFLT_G_MAX_CLAR_NUM;
+  global->submit_cooldown = DFLT_G_SUBMIT_COOLDOWN;
   global->board_fog_time = DFLT_G_BOARD_FOG_TIME;
   global->board_unfog_time = DFLT_G_BOARD_UNFOG_TIME;
   if (config && config->disable_autoupdate_standings > 0)

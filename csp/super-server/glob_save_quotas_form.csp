@@ -16,6 +16,7 @@
     ej_size64_t max_clar_size = 0;
     ej_size64_t max_clar_total = 0;
     int max_clar_num = 0;
+    int submit_cooldown = 0;
     int team_page_quota = 0;
 
     char *msg_s = NULL;
@@ -27,6 +28,7 @@
 %><s:read var="max_clar_size" default="-1" /><%
 %><s:read var="max_clar_total" default="-1" /><%
 %><s:read var="max_clar_num" default="-1" /><%
+%><s:read var="submit_cooldown" default="-1" /><%
 %><s:read var="team_page_quota" default="-1" /><%
 
     if (max_run_size >= 0) {
@@ -59,6 +61,7 @@
             if (max_clar_size >= 0) global->max_clar_size = max_clar_size;
             if (max_clar_total >= 0) global->max_clar_total = max_clar_total;
             if (max_clar_num >= 0) global->max_clar_num = max_clar_num;
+            if (submit_cooldown >= 0) global->submit_cooldown = submit_cooldown;
             if (team_page_quota >= 0) global->team_page_quota = team_page_quota;
         }
     }

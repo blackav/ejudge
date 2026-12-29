@@ -1210,6 +1210,26 @@ run_reset(
                              init_finish_time);
 }
 
+int run_check_cooldown(runlog_state_t state, int user_id, ej_time64_t current_time, int cooldown_s)
+{
+  if (cooldown_s <= 0)
+    return 0;
+    
+  const int last_run_id = run_get_user_last_run_id(state, user_id);
+  if (last_run_id < 0)
+    return 0;
+
+  struct run_entry re = {};
+  const int err = run_get_entry(state, last_run_id, &re);
+  if (err != 0)
+    return err;
+
+  if (re.time + cooldown_s >= current_time)
+    return 1;
+
+  return 0;
+}
+
 int
 run_check_duplicate(runlog_state_t state, int run_id)
 {
