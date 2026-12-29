@@ -164,6 +164,8 @@ struct section_global_data
   ejintsize_t max_run_total;
   /** max number of runs for each user */
   int max_run_num;
+  /** per user submission cooldown period in milliseconds */
+  int submit_cooldown;
   /** max size of a clar in bytes */
   ejintsize_t max_clar_size;
   /** max total size of all user's clars */
