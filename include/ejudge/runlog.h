@@ -232,6 +232,10 @@ int run_get_fog_period(runlog_state_t, time_t, int, int);
 int run_reset(runlog_state_t, time_t, time_t, time_t);
 int runlog_flush(runlog_state_t);
 
+/** checks if cooldown in seconds had passed since last user submission
+    returns 1 if cooldown is active and 0 if it had passed */
+int run_check_cooldown(runlog_state_t, int user_id, ej_time64_t current_time, int cooldown_s);
+
 int run_check_duplicate(runlog_state_t, int run_id);
 int run_find_duplicate(runlog_state_t state,
                        int user_id,

@@ -14378,6 +14378,12 @@ ns_submit_run(
     }
   }
 
+  if (!admin_mode && global->submit_cooldown > 0) {
+    if(run_check_cooldown(cs->runlog_state, phr->user_id, cs->current_time, global->submit_cooldown)){
+      FAIL(NEW_SRV_ERR_RATE_EXCEEDED);
+    }
+  }
+
   unsigned char *acc_probs = NULL;
   if (!admin_mode && prob->disable_submit_after_ok > 0
       && global->score_system != SCORE_OLYMPIAD && !cs->accepting_mode) {
@@ -15168,6 +15174,13 @@ unpriv_submit_run(
     if ((run_id = run_find_duplicate(cs->runlog_state, phr->user_id, prob_id,
                                      lang_id, variant, run_size, shaval)) >= 0){
       FAIL2(NEW_SRV_ERR_DUPLICATE_SUBMIT);
+    }
+  }
+
+  if (global->submit_cooldown > 0) {
+    if(run_check_cooldown(cs->runlog_state, phr->user_id,
+                          cs->current_time, global->submit_cooldown)){
+      FAIL2(NEW_SRV_ERR_RATE_EXCEEDED);
     }
   }
 

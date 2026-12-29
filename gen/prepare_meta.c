@@ -20,6 +20,7 @@ static struct meta_info_item meta_info_section_global_data_data[] =
   [CNTSGLOB_max_run_size] = { CNTSGLOB_max_run_size, 'z', XSIZE(struct section_global_data, max_run_size), "max_run_size", XOFFSET(struct section_global_data, max_run_size) },
   [CNTSGLOB_max_run_total] = { CNTSGLOB_max_run_total, 'z', XSIZE(struct section_global_data, max_run_total), "max_run_total", XOFFSET(struct section_global_data, max_run_total) },
   [CNTSGLOB_max_run_num] = { CNTSGLOB_max_run_num, 'i', XSIZE(struct section_global_data, max_run_num), "max_run_num", XOFFSET(struct section_global_data, max_run_num) },
+  [CNTSGLOB_submit_cooldown] = { CNTSGLOB_submit_cooldown, 'i', XSIZE(struct section_global_data, submit_cooldown), "submit_cooldown", XOFFSET(struct section_global_data, submit_cooldown) },
   [CNTSGLOB_max_clar_size] = { CNTSGLOB_max_clar_size, 'z', XSIZE(struct section_global_data, max_clar_size), "max_clar_size", XOFFSET(struct section_global_data, max_clar_size) },
   [CNTSGLOB_max_clar_total] = { CNTSGLOB_max_clar_total, 'z', XSIZE(struct section_global_data, max_clar_total), "max_clar_total", XOFFSET(struct section_global_data, max_clar_total) },
   [CNTSGLOB_max_clar_num] = { CNTSGLOB_max_clar_num, 'i', XSIZE(struct section_global_data, max_clar_num), "max_clar_num", XOFFSET(struct section_global_data, max_clar_num) },
@@ -368,6 +369,7 @@ void cntsglob_copy(struct section_global_data *dst, const struct section_global_
   dst->max_run_size = src->max_run_size;
   dst->max_run_total = src->max_run_total;
   dst->max_run_num = src->max_run_num;
+  dst->submit_cooldown = src->submit_cooldown;
   dst->max_clar_size = src->max_clar_size;
   dst->max_clar_total = src->max_clar_total;
   dst->max_clar_num = src->max_clar_num;
