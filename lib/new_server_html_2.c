@@ -10347,6 +10347,9 @@ write_json_run_info(
           } else {
             fprintf(fout, ",\n          \"time_ms\": %d", t->time);
           }
+          if (visibility != TV_ICPC && status != RUN_MEM_LIMIT_ERR && t->max_rss > 0) {
+            fprintf(fout, ",\n          \"max_rss\": %lld", t->max_rss);
+          }
     /*
     if (t->real_time > 0) {
       disp_time = t->real_time;
