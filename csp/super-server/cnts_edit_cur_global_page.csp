@@ -66,6 +66,7 @@ static const unsigned char MSG_contest_stop_cmd[] = "Contest stop script";
 static const unsigned char MSG_max_run_size[] = "Maximum size of one submitted program";
 static const unsigned char MSG_max_run_total[] = "Maximum total size of all submitted programs";
 static const unsigned char MSG_max_run_num[] = "Maximum number of submits";
+static const unsigned char MSG_submit_cooldown[] = "Inbetween sumbit cooldown (seconds)";
 static const unsigned char MSG_max_clar_size[] = "Maximum size of one clarification request";
 static const unsigned char MSG_max_clar_total[] = "Maximum size of all clarification requests";
 static const unsigned char MSG_max_clar_num[] = "Maximum number of clarification requests";
@@ -366,6 +367,7 @@ static const unsigned char * const form_row_attrs[]=
         <%@expand EDIT_TEXT_ROW "max_run_size" "quotas" "48" "300px" %>
         <%@expand EDIT_TEXT_ROW "max_run_total" "quotas" "48" "300px" %>
         <%@expand EDIT_TEXT_ROW "max_run_num" "quotas" "48" "300px" %>
+        <%@expand EDIT_TEXT_ROW "submit_cooldown" "quotas" "48" "300px" %>
         <%@expand EDIT_TEXT_ROW "max_clar_size" "quotas" "48" "300px" %>
         <%@expand EDIT_TEXT_ROW "max_clar_total" "quotas" "48" "300px" %>
         <%@expand EDIT_TEXT_ROW "max_clar_num" "quotas" "48" "300px" %>
@@ -974,6 +976,7 @@ function popupQuotasDialog(e, skipField)
     $("#quotas-max_run_size").val($("#orig-max_run_size").val());
     $("#quotas-max_run_total").val($("#orig-max_run_total").val());
     $("#quotas-max_run_num").val($("#orig-max_run_num").val());
+    $("#quotas-submit_cooldown").val($("#orig-submit_cooldown").val());
     $("#quotas-max_clar_size").val($("#orig-max_clar_size").val());
     $("#quotas-max_clar_total").val($("#orig-max_clar_total").val());
     $("#quotas-max_clar_num").val($("#orig-max_clar_num").val());
@@ -1504,6 +1507,12 @@ function advancedDialogOnChange()
                 <td><s:textfield id="orig-max_run_num" readonly="readonly" name="param" value="global->max_run_num" size="48" maxlength="1024" check="false" /></td>
                 <td>&nbsp;</td>
                 <td onclick="np(event);"><s:help topic="Serve.cfg:global:max_run_num" /></td>
+            </s:tr>
+            <s:tr attr="form_row_attrs[row ^= 1]" id="orig-submit_cooldown-div">
+                <td><s:v value="MSG_submit_cooldown" escape="no" />:</td>
+                <td><s:textfield id="orig-submit_cooldown" readonly="readonly" name="param" value="global->submit_cooldown" size="48" maxlength="1024" check="false" /></td>
+                <td>&nbsp;</td>
+                <td onclick="np(event);"><s:help topic="Serve.cfg:global:submit_cooldown" /></td>
             </s:tr>
 <%
   ll_to_size_str(hbuf, sizeof(hbuf), global->max_clar_size);

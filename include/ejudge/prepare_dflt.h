@@ -21,6 +21,7 @@
 #define DFLT_G_MAX_RUN_SIZE       65536
 #define DFLT_G_MAX_RUN_TOTAL      (2 * 1024 * 1024)
 #define DFLT_G_MAX_RUN_NUM        200
+#define DFLT_G_SUBMIT_COOLDOWN    0
 #define DFLT_G_MAX_CLAR_SIZE      1024
 #define DFLT_G_MAX_CLAR_TOTAL     (40 * 1024)
 #define DFLT_G_MAX_CLAR_NUM       50

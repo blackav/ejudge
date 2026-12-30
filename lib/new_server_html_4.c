@@ -1067,6 +1067,10 @@ cmd_submit_run(
                                         shaval)) >= 0)
       FAIL(NEW_SRV_ERR_DUPLICATE_SUBMIT);
 
+    if (global->submit_cooldown > 0 
+      && run_check_cooldown(cs->runlog_state, phr->user_id, cs->current_time, global->submit_cooldown))
+      FAIL(NEW_SRV_ERR_RATE_EXCEEDED);
+
     if (prob->disable_submit_after_ok
         && global->score_system != SCORE_OLYMPIAD && !cs->accepting_mode) {
       XALLOCAZ(acc_probs, cs->max_prob + 1);

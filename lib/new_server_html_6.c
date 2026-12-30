@@ -726,8 +726,14 @@ make_review_document(
     cJSON_AddStringToObject(result, "options", options);
   }
 
+  const char * lang_short_name = source_language;
+  if (pre->lang_id > 0 && pre->lang_id <= cs->max_lang) {
+      const struct section_language_data * lang = cs->langs[pre->lang_id];
+      lang_short_name = lang->short_name;
+  }
+
   unsigned char filename[PATH_MAX];
-  _ = snprintf(filename, sizeof(filename), "review.%s.md", source_language);
+  _ = snprintf(filename, sizeof(filename), "review.%s.md", lang_short_name);
 
   cJSON *jg = cJSON_CreateObject();
   safe_add_to_object(jg, "hint", ns_safe_read_utf8_text_file(global_conf_path, "review.md", err_id, 1));
