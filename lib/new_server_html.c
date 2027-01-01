@@ -15822,7 +15822,7 @@ ns_submit_run_input(
   if ((r <= 0 || !inp_text || inp_size <= 0) && prob->enable_text_form > 0) {
     r = hr_cgi_param_bin(phr, "text_form_input", &inp_text, &tmpsz); inp_size = tmpsz;
   }
-  if (r <= 0 || !inp_text || inp_size <= 0) {
+  if (r <= 0 || !inp_text) {
     err_num = NEW_SRV_ERR_FILE_UNSPECIFIED;
     goto done;
   }
