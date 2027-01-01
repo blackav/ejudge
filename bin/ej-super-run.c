@@ -594,7 +594,7 @@ handle_packet(
       } else {
         r = generic_read_file(&inp_data, 0, &inp_size, REMOVE, super_run_exe_path, srpp->user_input_file, NULL);
       }
-      if (r < 0 || !inp_size || !inp_data) {
+      if (r < 0 || !inp_data) {
         err("user_input_file is nonexistant or empty");
         goto cleanup;
       }
